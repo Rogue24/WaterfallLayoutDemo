@@ -11,11 +11,17 @@ import SnapKit
 class WaterfallCell: UICollectionViewCell {
     let imgView = UIImageView()
     
-    var model: WaterfallModel? {
+    var model: WaterfallModel? = nil {
         didSet {
             guard let model else { return }
             imgView.image = model.thumbImage
-            isHidden = model.isBrowsing
+            isBrowsing = model.isBrowsing
+        }
+    }
+    
+    var isBrowsing: Bool = false {
+        didSet {
+            imgView.isHidden = isBrowsing
         }
     }
     
@@ -34,7 +40,7 @@ class WaterfallCell: UICollectionViewCell {
         
         let longGR = UILongPressGestureRecognizer(target: self, action: #selector(browse(_:)))
         longGR.minimumPressDuration = 0.25
-        addGestureRecognizer(longGR)
+        contentView.addGestureRecognizer(longGR)
     }
     
     required init?(coder: NSCoder) {
@@ -42,7 +48,13 @@ class WaterfallCell: UICollectionViewCell {
     }
     
     @objc func browse(_ longGR: UILongPressGestureRecognizer) {
-        guard case .began = longGR.state else { return }
+        guard case .began = longGR.state, !isBrowsing else { return }
         goBrowse?(self)
     }
+    
+//    override func prepareForReuse() {
+//        super.prepareForReuse()
+//        guard isHidden else { return }
+//        print("prepareForReuse --- isHidden???")
+//    }
 }

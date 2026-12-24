@@ -62,8 +62,8 @@ extension BrowseImageView {
     @discardableResult
     static func show(
         from cell: WaterfallCell,
-        getFromCell: ((_ model: WaterfallModel) -> WaterfallCell?)?,
-        didHide: (() -> Void)?
+        getFromCell: ((_ model: WaterfallModel) -> WaterfallCell?)? = nil,
+        didHide: (() -> Void)? = nil
     ) -> BrowseImageView? {
         guard let window = cell.window, let model = cell.model else { return nil }
         let browseImageView = BrowseImageView(model: model, getFromCell: getFromCell, didHide: didHide)
@@ -84,7 +84,7 @@ extension BrowseImageView {
         // next runloop to show
         DispatchQueue.main.async {
             self.model.isBrowsing = true
-            cell.isHidden = true
+            cell.isBrowsing = true
             
             self.resetImageFrame()
             self.blurView.setIntensity(to: 1, duration: 0.5)
@@ -124,7 +124,7 @@ extension BrowseImageView {
             self.imageView.layer.cornerRadius = radius
             self.imageView.frame = sourceFrame
         } completion: { _ in
-            cell.isHidden = false
+            cell.isBrowsing = false
             self.didHide?()
             UIView.animate(withDuration: 0.2) {
                 self.imageView.alpha = 0

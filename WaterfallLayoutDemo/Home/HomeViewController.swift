@@ -11,7 +11,7 @@ import SnapKit
 class HomeViewController: UIViewController {
     private var models: [WaterfallModel] = []
     
-    private lazy var collectionView: UICollectionView = {
+    private lazy var waterfallLayout: WaterfallLayout = {
         let waterfallLayout = WaterfallLayout()
         waterfallLayout.delegate = self
         waterfallLayout.asyncUpdateLayout(itemCount: models.count) { [weak self] index, itemWidth in
@@ -26,7 +26,10 @@ class HomeViewController: UIViewController {
                 }
             }
         }
-        
+        return waterfallLayout
+    }()
+    
+    private lazy var collectionView: UICollectionView = {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: waterfallLayout)
         collectionView.contentInsetAdjustmentBehavior = .scrollableAxes
         collectionView.backgroundColor = .clear
@@ -63,7 +66,7 @@ class HomeViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        resetLayoutAttributes()
+        refreshWaterfallLayoutAttributes()
         setupBase()
         setupItems()
         setupCollectionView()
@@ -227,13 +230,10 @@ private extension HomeViewController {
     func browse(_ cell: WaterfallCell) {
         BrowseImageView.show(from: cell) { [weak self] model in
             guard let self else { return nil }
-            for kCell in self.collectionView.visibleCells {
-                guard let c = kCell as? WaterfallCell, c.model === model else { continue }
-                return c
-            }
-            return nil
-        } didHide: { [weak self] in
-            self?.resetVisibleCells()
+            return self.collectionView.visibleCells.first {
+                guard let kModel = ($0 as? WaterfallCell)?.model else { return false }
+                return kModel === model
+            } as? WaterfallCell
         }
     }
 }
@@ -336,6 +336,7 @@ private extension HomeViewController {
         updateLayout(duration: duration)
     }
     
+    // ----- 暂时取消监听铰链状态的变化 -----
 //    /// 铰链状态发生变化的通知
 //    @objc func didReceiveEnvHingeStatusDidChange(notification: Notification) {
 //        guard let userInfo = notification.userInfo,
@@ -361,6 +362,7 @@ private extension HomeViewController {
         updateLayout(duration: 0)
     }
     
+    // ----- 暂时取消监听铰链状态的变化 -----
 //    func updateLayoutIfNeeded(from oldStatus: EnvHingeStatus, to nowStatus: EnvHingeStatus, duration: TimeInterval) {
 //        guard hingeStatus != nowStatus else { return }
 //        hingeStatus = nowStatus
@@ -377,11 +379,10 @@ private extension HomeViewController {
 //    }
     
     func updateLayout(duration: TimeInterval) {
-        resetLayoutAttributes()
-        collectionView.collectionViewLayout.invalidateLayout()
+        refreshWaterfallLayoutAttributes()
         
         guard duration > 0 else {
-            collectionView.layoutIfNeeded()
+            refreshWaterfallLayout()
             return
         }
         
@@ -392,14 +393,14 @@ private extension HomeViewController {
             initialSpringVelocity: 0,
             options: .beginFromCurrentState
         ) {
-            self.collectionView.layoutIfNeeded()
+            self.refreshWaterfallLayout()
         }
     }
 }
 
-// MARK: - 设置布局属性
 private extension HomeViewController {
-    func resetLayoutAttributes() {
+    // MARK: - 刷新瀑布流布局属性
+    func refreshWaterfallLayoutAttributes() {
         viewWidth = Env.sceneWidth
         
         var edgeInsets = UIEdgeInsets(top: 5, left: 20, bottom: 5, right: 20)
@@ -408,6 +409,7 @@ private extension HomeViewController {
         if safeAreaInsets.right > 0 {
             edgeInsets.right = safeAreaInsets.right
         }
+        // ----- 暂时取消监听铰链状态的变化 -----
 //        if Env.displayMode == .innerLandscapeFull, Env.isHingeActive {
 //            // 横屏对折时，左右间距保持一致，让列表能居中对折
 //            edgeInsets.left = edgeInsets.right
@@ -417,6 +419,7 @@ private extension HomeViewController {
         if safeAreaInsets.left > 0 {
             edgeInsets.left = safeAreaInsets.left
         }
+        // ---------------------------------
         self.edgeInsets = edgeInsets
         
         if Env.isDuo {
@@ -424,10 +427,10 @@ private extension HomeViewController {
         }
     }
     
-    func resetVisibleCells() {
-        collectionView.indexPathsForVisibleItems.forEach {
-            guard let cell = collectionView.cellForItem(at: $0) as? WaterfallCell else { return }
-            cell.isHidden = models[$0.item].isBrowsing
+    // MARK: - 刷新瀑布流布局
+    func refreshWaterfallLayout() {
+        collectionView.performBatchUpdates {
+            waterfallLayout.invalidateLayout()
         }
     }
 }

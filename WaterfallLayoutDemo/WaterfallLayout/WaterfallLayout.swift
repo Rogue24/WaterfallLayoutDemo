@@ -354,15 +354,15 @@ private extension WaterfallLayout {
 private extension WaterfallLayout {
     func reloadSection_initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
         // 当刷新整个Section：
-        var attributes = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath)
-        if attributes == nil {
+        var attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath)
+        if attrs == nil {
             // 如果super获取为空，则说明是新增的item，新增的item默认就直接在最终位置停留，只有透明度的过渡
             // 为了让item能有过渡动画，当super获取为空、并且之前的cell处于正在显示的区域时，则手动创建一个来实现过渡动画
             if let oldAttds = oldAttrsGrid.findAttributes(with: itemIndexPath) {
                 // scrollView的bounds就是正在显示的区域
                 let showingRect = collectionView?.bounds ?? .zero
                 if showingRect.intersects(oldAttds.frame) {
-                    attributes = UICollectionViewLayoutAttributes(forCellWith: itemIndexPath)
+                    attrs = UICollectionViewLayoutAttributes(forCellWith: itemIndexPath)
 //                    print("jpjpjp \(itemIndexPath.item) 正在显示区域")
 //                } else {
 //                    print("jpjpjp \(itemIndexPath.item) 不在显示区域")
@@ -373,79 +373,79 @@ private extension WaterfallLayout {
 //            }
         }
         
-        guard let attributes = attributes else { return nil }
-        attributes.zIndex = 1
-        attributes.alpha = 0
+        guard let attrs else { return nil }
+        attrs.zIndex = 1
+        attrs.alpha = 0
         
         guard let nowSeat = nowAttrsGrid[itemIndexPath] else {
-            return attributes
+            return attrs
         }
         
         if let oldAttrs = oldAttrsGrid[nowSeat] {
-            attributes.frame = oldAttrs.frame
-            return attributes
+            attrs.frame = oldAttrs.frame
+            return attrs
         }
         
         let nowAttrs = nowAttrsGrid[nowSeat]!
-        attributes.frame = nowAttrs.frame
+        attrs.frame = nowAttrs.frame
         if let initialY = appearingInitialYs[nowSeat] {
-            attributes.frame.origin.y = initialY
+            attrs.frame.origin.y = initialY
         }
         
-        return attributes
+        return attrs
     }
     
     func reloadSection_finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attributes = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
-        attributes.zIndex = 0
-        attributes.alpha = 0
+        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
+        attrs.zIndex = 0
+        attrs.alpha = 0
         
         guard let oldSeat = oldAttrsGrid[itemIndexPath] else {
-            return attributes
+            return attrs
         }
         
         if let nowAttrs = nowAttrsGrid[oldSeat]  {
-            attributes.frame = nowAttrs.frame
-            return attributes
+            attrs.frame = nowAttrs.frame
+            return attrs
         }
         
         let oldAttrs = oldAttrsGrid[oldSeat]!
-        attributes.frame = oldAttrs.frame
+        attrs.frame = oldAttrs.frame
         if let finalY = disappearingFinalYs[oldSeat] {
-            attributes.frame.origin.y = finalY
+            attrs.frame.origin.y = finalY
         }
         
-        return attributes
+        return attrs
     }
     
     func updateItems_initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attributes = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath) else { return nil }
+        guard let attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath) else { return nil }
         
         if insertIndexPaths.contains(itemIndexPath) {
-            attributes.alpha = 0
+            attrs.alpha = 0
         } else if deleteIndexPaths.contains(itemIndexPath) {
-            attributes.alpha = 1
+            attrs.alpha = 1
         } else if reloadIndexPaths.contains(itemIndexPath) {
-            attributes.alpha = 1
+            attrs.alpha = 1
         }
         // 删除不会走这里，不用判断 deleteIndexPaths
         
-        return attributes
+        return attrs
     }
     
     func updateItems_finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attributes = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
+        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
         
         if insertIndexPaths.contains(itemIndexPath) {
-            attributes.alpha = 1
+            attrs.alpha = 1
         } else if deleteIndexPaths.contains(itemIndexPath) {
-            attributes.alpha = 0
+            attrs.alpha = 0
         } else if reloadIndexPaths.contains(itemIndexPath) {
             // 刷新：旧的是覆盖在新的上面，现在对旧的进行渐变消失
-            attributes.alpha = 0
+            attrs.alpha = 0
         }
         
-        return attributes
+        return attrs
     }
 }
 
