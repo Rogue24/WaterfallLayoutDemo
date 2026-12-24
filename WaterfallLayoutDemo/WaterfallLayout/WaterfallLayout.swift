@@ -354,7 +354,7 @@ private extension WaterfallLayout {
 private extension WaterfallLayout {
     func reloadSection_initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
         // 当刷新整个Section：
-        var attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath)
+        var attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath)?.copy() as? UICollectionViewLayoutAttributes
         if attrs == nil {
             // 如果super获取为空，则说明是新增的item，新增的item默认就直接在最终位置停留，只有透明度的过渡
             // 为了让item能有过渡动画，当super获取为空、并且之前的cell处于正在显示的区域时，则手动创建一个来实现过渡动画
@@ -396,7 +396,7 @@ private extension WaterfallLayout {
     }
     
     func reloadSection_finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
+        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath)?.copy() as? UICollectionViewLayoutAttributes else { return nil }
         attrs.zIndex = 0
         attrs.alpha = 0
         
@@ -419,7 +419,7 @@ private extension WaterfallLayout {
     }
     
     func updateItems_initialLayoutAttributesForAppearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath) else { return nil }
+        guard let attrs = super.initialLayoutAttributesForAppearingItem(at: itemIndexPath)?.copy() as? UICollectionViewLayoutAttributes else { return nil }
         
         if insertIndexPaths.contains(itemIndexPath) {
             attrs.alpha = 0
@@ -434,7 +434,7 @@ private extension WaterfallLayout {
     }
     
     func updateItems_finalLayoutAttributesForDisappearingItem(at itemIndexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath) else { return nil }
+        guard let attrs = super.finalLayoutAttributesForDisappearingItem(at: itemIndexPath)?.copy() as? UICollectionViewLayoutAttributes else { return nil }
         
         if insertIndexPaths.contains(itemIndexPath) {
             attrs.alpha = 1
