@@ -14,7 +14,7 @@ class WaterfallCell: UICollectionViewCell {
     var model: WaterfallModel? {
         didSet {
             guard let model else { return }
-            imgView.image = model.image
+            imgView.image = model.thumbImage
             isHidden = model.isBrowsing
         }
     }

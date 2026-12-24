@@ -79,7 +79,7 @@ extension BrowseImageView {
         imageView.isUserInteractionEnabled = false
         window.addSubview(self)
         
-        let image = UIImage.girlImage(model.imageIndex)
+        let image = model.originImage
         
         // next runloop to show
         DispatchQueue.main.async {

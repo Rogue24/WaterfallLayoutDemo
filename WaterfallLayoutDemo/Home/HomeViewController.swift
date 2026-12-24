@@ -17,7 +17,7 @@ class HomeViewController: UIViewController {
         waterfallLayout.asyncUpdateLayout(itemCount: models.count) { [weak self] index, itemWidth in
             guard let self else { return 1 }
             let model = self.models[index]
-            return itemWidth * (model.image.size.height / model.image.size.width)
+            return itemWidth * (model.imageH / model.imageW)
         } completion: { [weak self] in
             guard let self else { return }
             UIView.animate(withDuration: 1, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 1) {
@@ -41,8 +41,6 @@ class HomeViewController: UIViewController {
     
     private let segmentedControl = UISegmentedControl(items: ["增", "删", "改"])
 //    private let segments = NavActionSegments()
-    
-    private weak var browseImgView: BrowseImageView? = nil
     
     private var isAppear: Bool = false
     
@@ -71,7 +69,7 @@ class HomeViewController: UIViewController {
         setupCollectionView()
         WaterfallStore.loadDone = { [weak self] in
             guard let self = self else { return }
-            self.models = WaterfallStore.models.shuffled()
+            self.models = WaterfallStore.makeModels().shuffled()
             self.animateUpdate { collectionView in
                 collectionView.reloadSections(IndexSet(integer: 0))
             }
@@ -214,7 +212,7 @@ private extension HomeViewController {
     @objc func addArray() {
         guard WaterfallStore.isLoaded else { return }
         
-        let addModels = WaterfallStore.models.shuffled()
+        let addModels = WaterfallStore.makeModels().shuffled()
         var indexPaths: [IndexPath] = []
         for i in 0 ..< addModels.count {
             indexPaths.append(IndexPath(item: i + models.count, section: 0))
@@ -227,7 +225,7 @@ private extension HomeViewController {
     }
     
     func browse(_ cell: WaterfallCell) {
-        browseImgView = BrowseImageView.show(from: cell) { [weak self] model in
+        BrowseImageView.show(from: cell) { [weak self] model in
             guard let self else { return nil }
             for kCell in self.collectionView.visibleCells {
                 guard let c = kCell as? WaterfallCell, c.model === model else { continue }
@@ -263,7 +261,7 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
         switch segmentedControl.selectedSegmentIndex {
         // 增
         case 0:
-            models.insert(WaterfallStore.models.randomElement()!, at: indexPath.item)
+            models.insert(WaterfallStore.makeRandomModel()!, at: indexPath.item)
             animateUpdate { $0.insertItems(at: [indexPath]) }
         // 删
         case 1:
@@ -271,7 +269,7 @@ extension HomeViewController: UICollectionViewDataSource, UICollectionViewDelega
             animateUpdate { $0.deleteItems(at: [indexPath]) }
         // 改
         case 2:
-            models[indexPath.item] = WaterfallStore.models.randomElement()!
+            models[indexPath.item] = WaterfallStore.makeRandomModel()!
             animateUpdate { $0.reloadItems(at: [indexPath]) }
         default:
             break
@@ -384,9 +382,6 @@ private extension HomeViewController {
         
         guard duration > 0 else {
             collectionView.layoutIfNeeded()
-            DispatchQueue.main.async {
-                self.resetVisibleCells()
-            }
             return
         }
         
@@ -398,8 +393,6 @@ private extension HomeViewController {
             options: .beginFromCurrentState
         ) {
             self.collectionView.layoutIfNeeded()
-        } completion: { _ in
-            self.resetVisibleCells()
         }
     }
 }
@@ -432,7 +425,6 @@ private extension HomeViewController {
     }
     
     func resetVisibleCells() {
-        guard browseImgView != nil else { return }
         collectionView.indexPathsForVisibleItems.forEach {
             guard let cell = collectionView.cellForItem(at: $0) as? WaterfallCell else { return }
             cell.isHidden = models[$0.item].isBrowsing
