@@ -142,7 +142,8 @@ class WaterfallLayout: UICollectionViewLayout {
     }
     
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        attrsArray
+        // 按区域返回：只返回与rect相交的布局属性，避免无条件返回全部
+        attrsArray.filter { $0.frame.intersects(rect) }
     }
     
     override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
